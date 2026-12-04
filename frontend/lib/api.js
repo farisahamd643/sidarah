@@ -1,9 +1,20 @@
 import { getToken, logout } from './auth';
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+function getBaseUrl() {
+  if (typeof window === 'undefined') {
+    return process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL || '';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || '';
+}
 
 export async function request(endpoint, { method = 'GET', body, headers = {}, token } = {}) {
-  const url = endpoint.startsWith('http') ? endpoint : `${BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const baseUrl = getBaseUrl();
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : baseUrl
+      ? new URL(normalizedEndpoint, baseUrl).toString()
+      : normalizedEndpoint;
   
   const activeToken = token !== undefined ? token : getToken();
   

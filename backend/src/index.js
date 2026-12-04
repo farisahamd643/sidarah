@@ -13,7 +13,7 @@ app.use(
 );
 app.use(express.json());
 
-app.get("/health", async (req, res) => {
+app.get(["/health", "/api/health"], async (req, res) => {
   try {
     const r = await pool.query("SELECT NOW() AS waktu");
     res.json({ status: "ok", db: "terhubung", waktu: r.rows[0].waktu });
